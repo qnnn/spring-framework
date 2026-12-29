@@ -150,7 +150,8 @@ public abstract class AbstractServerHttpResponse implements ServerHttpResponse {
 
 	@Override
 	public boolean isCommitted() {
-		return this.state.get() == State.COMMITTED;
+		State state = this.state.get();
+		return (state != State.NEW && state != State.COMMIT_ACTION_FAILED);
 	}
 
 	@Override
@@ -201,9 +202,7 @@ public abstract class AbstractServerHttpResponse implements ServerHttpResponse {
 
 	@Override
 	public Mono<Void> setComplete() {
-		State state = this.state.get();
-		return (state == State.NEW || state == State.COMMIT_ACTION_FAILED)
-				? doCommit(null) : Mono.empty();
+		return !isCommitted() ? doCommit(null) : Mono.empty();
 	}
 
 	/**
